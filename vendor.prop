@@ -134,6 +134,9 @@ vendor.gralloc.enable_fb_ubwc=1
 # FRP
 ro.frp.pst=/dev/block/bootdevice/by-name/frp
 
+# FUSE passthrough
+persist.sys.fuse.passthrough.enable=true
+
 # Fwk detect
 ro.vendor.qti.va_aosp.support=1
 
