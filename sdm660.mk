@@ -135,6 +135,8 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     vendor.qti.hardware.memtrack-service
 
+$(call soong_config_set_bool,surfaceflinger,register_displayservice,true)
+
 # Doze
 PRODUCT_PACKAGES += \
     XiaomiDoze
