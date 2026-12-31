@@ -12,11 +12,10 @@
 
 #include "ConsumerIr.h"
 
+namespace aidl {
 namespace android {
 namespace hardware {
 namespace ir {
-namespace V1_0 {
-namespace implementation {
 
 typedef struct ir_device {
     const std::string name;
@@ -28,7 +27,7 @@ const static ir_device_t devices[] = {
     {"spi", "/dev/spidev7.1"},
 };
 
-ConsumerIr::ConsumerIr() : mDevice(nullptr) {
+ConsumerIr::ConsumerIr() {
     const hw_module_t *hw_module;
     int ret;
 
@@ -69,37 +68,39 @@ ConsumerIr::~ConsumerIr() {
     mDevice = nullptr;
 }
 
-// Methods from ::android::hardware::consumerir::V1_0::IConsumerIr follow.
-Return<bool> ConsumerIr::transmit(int32_t carrierFreq, const hidl_vec<int32_t>& pattern) {
-    return mDevice->transmit(mDevice, carrierFreq, pattern.data(), pattern.size()) == 0;
-}
-
-Return<void> ConsumerIr::getCarrierFreqs(getCarrierFreqs_cb _hidl_cb) {
+::ndk::ScopedAStatus ConsumerIr::getCarrierFreqs(std::vector<ConsumerIrFreqRange>* _aidl_return) {
     int32_t len = mDevice->get_num_carrier_freqs(mDevice);
     if (len < 0) {
-        _hidl_cb(false, {});
-        return Void();
+        return ::ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
     }
 
-    consumerir_freq_range_t *rangeAr = new consumerir_freq_range_t[len];
-    bool success = (mDevice->get_carrier_freqs(mDevice, len, rangeAr) >= 0);
-    if (!success) {
-        _hidl_cb(false, {});
-        return Void();
+    std::vector<consumerir_freq_range_t> ranges(len);
+    if (mDevice->get_carrier_freqs(mDevice, len, ranges.data()) < 0) {
+        return ::ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
     }
 
-    hidl_vec<ConsumerIrFreqRange> rangeVec;
-    rangeVec.resize(len);
-    for (int32_t i = 0; i < len; i++) {
-        rangeVec[i].min = static_cast<uint32_t>(rangeAr[i].min);
-        rangeVec[i].max = static_cast<uint32_t>(rangeAr[i].max);
+    _aidl_return->clear();
+    for (const auto& range : ranges) {
+        _aidl_return->push_back({.minHz = range.min, .maxHz = range.max});
     }
-    _hidl_cb(true, rangeVec);
-    return Void();
+
+    return ::ndk::ScopedAStatus::ok();
 }
 
-}  // namespace implementation
-}  // namespace V1_0
+::ndk::ScopedAStatus ConsumerIr::transmit(int32_t carrierFreqHz,
+                                          const std::vector<int32_t>& pattern) {
+    if (carrierFreqHz <= 0) {
+        return ::ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+    }
+
+    if (mDevice->transmit(mDevice, carrierFreqHz, pattern.data(), pattern.size()) != 0) {
+        return ::ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
+    }
+
+    return ::ndk::ScopedAStatus::ok();
+}
+
 }  // namespace ir
 }  // namespace hardware
 }  // namespace android
+}  // namespace aidl

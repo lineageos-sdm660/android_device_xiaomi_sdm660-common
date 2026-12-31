@@ -3,29 +3,23 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#define LOG_TAG "android.hardware.ir@1.0-service.xiaomi_sdm660"
+#define LOG_TAG "android.hardware.ir-service.xiaomi_sdm660"
 
 #include <android-base/logging.h>
-#include <hidl/HidlTransportSupport.h>
+#include <android/binder_manager.h>
+#include <android/binder_process.h>
+
 #include "ConsumerIr.h"
 
-using android::hardware::ir::V1_0::IConsumerIr;
-using android::hardware::ir::V1_0::implementation::ConsumerIr;
-using android::hardware::configureRpcThreadpool;
-using android::hardware::joinRpcThreadpool;
+using ::aidl::android::hardware::ir::ConsumerIr;
 
 int main() {
-    android::sp<IConsumerIr> service = new ConsumerIr();
+    ABinderProcess_setThreadPoolMaxThreadCount(0);
 
-    configureRpcThreadpool(1, true /*callerWillJoin*/);
+    auto hal = ::ndk::SharedRefBase::make<ConsumerIr>();
+    const std::string instance = std::string(ConsumerIr::descriptor) + "/default";
+    CHECK_EQ(STATUS_OK, AServiceManager_addService(hal->asBinder().get(), instance.c_str()));
 
-    android::status_t status = service->registerAsService();
-    if (status != android::OK) {
-        LOG(ERROR) << "Cannot register ConsumerIr service";
-        return 1;
-    }
-
-    joinRpcThreadpool();
-
-    return 1; // should never get here
+    ABinderProcess_joinThreadPool();
+    return EXIT_FAILURE;  // should not reach
 }

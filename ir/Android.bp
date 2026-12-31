@@ -4,21 +4,19 @@
 //
 
 cc_binary {
-    name: "android.hardware.ir@1.0-service.xiaomi_sdm660",
-    defaults: ["hidl_defaults"],
+    name: "android.hardware.ir-service.xiaomi_sdm660",
     relative_install_path: "hw",
-    init_rc: ["android.hardware.ir@1.0-service.xiaomi_sdm660.rc"],
-    vintf_fragments: ["android.hardware.ir@1.0-service.xiaomi_sdm660.xml"],
+    init_rc: ["android.hardware.ir-service.xiaomi_sdm660.rc"],
+    vintf_fragments: ["android.hardware.ir-service.xiaomi_sdm660.xml"],
     srcs: [
         "ConsumerIr.cpp",
         "service.cpp",
     ],
     shared_libs: [
         "libbase",
+        "libbinder_ndk",
         "libhardware",
-        "libhidlbase",
-        "libutils",
-        "android.hardware.ir@1.0",
+        "android.hardware.ir-V1-ndk",
     ],
     vendor: true,
 }
