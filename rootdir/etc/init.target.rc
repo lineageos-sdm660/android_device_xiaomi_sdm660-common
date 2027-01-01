@@ -68,6 +68,10 @@ on post-fs-data
     mkdir /data/tombstones/dsps 0771 system system
 
 on boot
+    # Charging control
+    chown system system /sys/class/power_supply/battery/input_suspend
+    chmod 0660 /sys/class/power_supply/battery/input_suspend
+
     start rmt_storage
     start rfs_access
     write /dev/cpuset/top-app/cpus 0-7
