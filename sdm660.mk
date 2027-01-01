@@ -338,8 +338,10 @@ PRODUCT_SOONG_NAMESPACES += \
     vendor/qcom/opensource/usb/etc
 
 # Vibrator
+ifneq ($(TARGET_HAS_NO_VIBRATOR),true)
 PRODUCT_PACKAGES += \
     android.hardware.vibrator-service.legacy
+endif
 
 # Wi-Fi
 PRODUCT_PACKAGES += \
